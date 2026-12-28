@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="htmx-config" content='{"allowEval": false, "includeIndicatorStyles": false}'>
+  <title>{% block title %}Personal Finance{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', path='icon.svg').path }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', path='app.css').path }}">
+  <script src="{{ url_for('static', path='vendor/htmx-2.0.11.min.js').path }}" defer></script>
+  <script src="{{ url_for('static', path='vendor/echarts-6.1.0.min.js').path }}" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">Personal Finance</a>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

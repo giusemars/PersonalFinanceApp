@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Your money</h1>
+<section class="card empty">
+  <h2>No transactions yet</h2>
+  <p>Recording income and expenses is the next feature to be built. This page will then show what you earned and spent this month.</p>
+</section>
+<section class="card" aria-labelledby="data-heading">
+  <h2 id="data-heading">Your data</h2>
+  <dl>
+    <div><dt>File</dt><dd class="path">{{ data.location }}</dd></div>
+    <div><dt>Format version</dt><dd>{{ data.format_version }}</dd></div>
+  </dl>
+</section>
+{% endblock %}

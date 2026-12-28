@@ -1,0 +1,61 @@
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f4f6f6, #121716);
+  --surface: light-dark(#ffffff, #1b2221);
+  --line: light-dark(#dce3e2, #2e3937);
+  --text: light-dark(#17211f, #e8eeec);
+  --muted: light-dark(#53625f, #9dadaa);
+  --accent: light-dark(#0f766e, #5cc8bb);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 1rem/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.top {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding: 0.9rem 1.5rem;
+}
+
+.brand {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+main {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+  display: grid;
+  gap: 1.25rem;
+}
+
+h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; }
+h2 { margin: 0 0 0.5rem; font-size: 1.05rem; }
+p { margin: 0; color: var(--muted); max-width: 60ch; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+.card {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+}
+
+.empty { padding-block: 2.5rem; }
+.empty h2 { font-size: 1.25rem; }
+
+dl { margin: 0; display: flex; flex-wrap: wrap; gap: 0.75rem 2.5rem; }
+dt { color: var(--muted); font-size: 0.875rem; }
+dd { margin: 0; }
+.path { overflow-wrap: anywhere; }

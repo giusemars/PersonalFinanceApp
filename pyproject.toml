@@ -1,0 +1,78 @@
+[project]
+name = "personal-finance-app"
+version = "0.0.0"
+description = "Local web app that shows how much I earn and spend, so I can plan."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.169.1",
+    "jinja2>=3.1.6",
+    "uvicorn>=0.58.0",
+]
+
+[project.scripts]
+finance = "app.main:run"
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv]
+python-preference = "only-managed"
+
+[tool.uv.build-backend]
+module-name = ["core", "storage", "app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+# Enforces the rules in docs/ARCHITECTURE.md (NFR-001).
+[tool.importlinter]
+root_packages = ["core", "storage", "app"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "core depends on no other layer, database or web framework"
+type = "forbidden"
+source_modules = ["core"]
+forbidden_modules = ["storage", "app", "sqlite3", "fastapi", "starlette"]
+
+[[tool.importlinter.contracts]]
+name = "storage does not depend on app or the web framework"
+type = "forbidden"
+source_modules = ["storage"]
+forbidden_modules = ["app", "fastapi", "starlette"]
+
+[[tool.importlinter.contracts]]
+name = "app uses storage only at startup"
+type = "forbidden"
+source_modules = ["app"]
+forbidden_modules = ["storage"]
+ignored_imports = ["app.main -> storage.*", "app.main -> storage"]
+unmatched_ignored_imports_alerting = "none"
+
+[[tool.importlinter.contracts]]
+name = "app never talks to the database directly"
+type = "forbidden"
+source_modules = ["app"]
+forbidden_modules = ["sqlite3"]
+allow_indirect_imports = true
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.3",
+    "import-linter>=2.18",
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]

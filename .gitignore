@@ -1,0 +1,41 @@
+# Financial data: never commit
+/data/*
+!/data/README.md
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.csv
+*.ofx
+*.qif
+*.xls
+*.xlsx
+# Made-up test data is allowed
+!/tests/fixtures/**
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+/.claude/settings.local.json
+
+# Operating system and editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+
+# Logs
+*.log
+
+# Python
+.venv/
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.import_linter_cache/
+/dist/
