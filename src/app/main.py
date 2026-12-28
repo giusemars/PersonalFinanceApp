@@ -1,6 +1,7 @@
 """Startup: the only place that connects storage to the rest of the app."""
 
 import argparse
+import contextlib
 import socket
 import sys
 import webbrowser
@@ -43,4 +44,6 @@ def run() -> None:
     server_config = uvicorn.Config(
         create_app(store), host=HOST, port=config.port, log_level="warning"
     )
-    Server(server_config, open_browser=not arguments.no_browser).run()
+    # Uvicorn repeats Ctrl+C after it has shut down cleanly.
+    with contextlib.suppress(KeyboardInterrupt):
+        Server(server_config, open_browser=not arguments.no_browser).run()

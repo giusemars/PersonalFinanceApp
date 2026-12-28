@@ -13,3 +13,7 @@ Versions follow [Semantic Versioning](https://semver.org).
 - App skeleton that opens in the browser and is reachable only from this PC (NFR-005, NFR-007).
 - SQLite data file with a versioned format, copied before each upgrade (NFR-004).
 - Automated check that storage stays separate from functionality (NFR-001).
+
+### Fixed
+
+- Stopping the app with Ctrl+C no longer shows an error (NFR-005).
