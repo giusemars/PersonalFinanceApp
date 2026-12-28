@@ -1,17 +1,20 @@
 [project]
 name = "personal-finance-app"
-version = "0.0.0"
+version = "0.1.0"
 description = "Local web app that shows how much I earn and spend, so I can plan."
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
     "fastapi>=0.169.1",
     "jinja2>=3.1.6",
+    "pdfplumber>=0.11.11",
+    "python-multipart>=0.0.37",
     "uvicorn>=0.58.0",
 ]
 
 [project.scripts]
 finance = "app.main:run"
+finance-mask = "app.main:run_mask"
 
 [build-system]
 requires = ["uv_build>=0.13,<0.14"]
@@ -25,10 +28,12 @@ module-name = ["core", "storage", "app"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["tests"]
 
 [tool.mypy]
 strict = true
 files = ["src", "tests"]
+mypy_path = "tests"
 
 [tool.ruff]
 line-length = 100
@@ -42,10 +47,10 @@ root_packages = ["core", "storage", "app"]
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
-name = "core depends on no other layer, database or web framework"
+name = "core depends on no other layer, database, PDF library or web framework"
 type = "forbidden"
 source_modules = ["core"]
-forbidden_modules = ["storage", "app", "sqlite3", "fastapi", "starlette"]
+forbidden_modules = ["storage", "app", "sqlite3", "pdfplumber", "pdfminer", "fastapi", "starlette"]
 
 [[tool.importlinter.contracts]]
 name = "storage does not depend on app or the web framework"
@@ -62,10 +67,10 @@ ignored_imports = ["app.main -> storage.*", "app.main -> storage"]
 unmatched_ignored_imports_alerting = "none"
 
 [[tool.importlinter.contracts]]
-name = "app never talks to the database directly"
+name = "app never uses the database or PDF library directly"
 type = "forbidden"
 source_modules = ["app"]
-forbidden_modules = ["sqlite3"]
+forbidden_modules = ["sqlite3", "pdfplumber", "pdfminer"]
 allow_indirect_imports = true
 
 [dependency-groups]

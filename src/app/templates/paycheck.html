@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "_pay_fields.html" import month_field, error_box, difference %}
+{% set title = "Paycheck" if editing else "Add a paycheck" %}
+{% block title %}{{ "Paycheck" if editing else "Add a paycheck" }} – Personal Finance{% endblock %}
+{% block content %}
+<div>
+  <a href="/paychecks{% if editing %}?year={{ editing.id.month.year }}{% endif %}">All paychecks</a>
+  <h1>{{ title }}</h1>
+  {% if editing %}
+  <p>{{ job.name }}, {{ editing.id.month.label }}{{ ", 13th payment" if editing.id.kind.value == "thirteenth" }}</p>
+  {% endif %}
+</div>
+<form class="card form" method="post" action="{{ url }}/drafts" enctype="multipart/form-data">
+  <div class="fields">
+    <label>{{ "Choose another PDF" if pdf_url else "Paycheck PDF (optional)" }}
+      <input type="file" name="pdf" accept="application/pdf,.pdf" required>
+      <small>It is shown next to the figures and kept with your data once you save.</small>
+    </label>
+  </div>
+  {% if not editing %}
+  <input type="hidden" name="job" value="{{ values.job }}">
+  <input type="hidden" name="month" value="{{ values.month }}">
+  <input type="hidden" name="kind" value="{{ values.kind }}">
+  {% endif %}
+  <div class="actions"><button class="secondary">Show PDF</button></div>
+</form>
+<div class="{{ 'beside' if pdf_url }}">
+<form class="card form" method="post" action="{{ url }}">
+  {% if draft %}<p class="notice" role="status">{{ draft.note }}</p>
+  <input type="hidden" name="draft" value="{{ draft_id }}">{% endif %}
+  {{ error_box(error) }}
+  {% if warnings %}
+  <div class="warning" role="alert">
+    {% for warning in warnings %}<p>{{ warning }}</p>{% endfor %}
+    <p>Correct the figures, or save them as they are.</p>
+  </div>
+  <input type="hidden" name="confirmed" value="{{ confirmed }}">
+  {% endif %}
+  {% if not editing %}
+  <div class="fields">
+    <label>Job
+      <select name="job" required>
+        {% if jobs | length > 1 %}<option value="">Choose a job</option>{% endif %}
+        {% for job in jobs %}<option value="{{ job.id }}" {{ "selected" if values.job == job.id }}>{{ job.name }}</option>{% endfor %}
+      </select>
+    </label>
+    {{ month_field("Month", "month", values.month, hint="The month the paycheck is for.") }}
+    <label>Payment
+      <select name="kind">
+        <option value="regular">Regular</option>
+        <option value="thirteenth" {{ "selected" if values.kind == "thirteenth" }}>13th payment</option>
+      </select>
+    </label>
+  </div>
+  {% endif %}
+  <div class="fields">
+    <label>Net pay (€)
+      <input name="net" inputmode="decimal" autocomplete="off" required value="{{ values.net }}">
+      <small>What you received.{% if estimate is not none %} Estimated: {{ estimate | euro }}.{% endif %}</small>
+    </label>
+  </div>
+  {% if editing %}<p>Actual minus estimated: {{ difference(editing.net - (estimate or 0)) }}{% if estimate is none %} (this payment was not expected){% endif %}</p>{% endif %}
+  <fieldset>
+    <legend>Breakdown (optional)</legend>
+    <p>Copy the totals from the paycheck. Bonuses are the part of gross pay that is extra. If taxes or deductions give you money back, type them with a minus sign.</p>
+    <div class="fields">
+      {% for field, label in breakdown.items() %}
+      <label>{{ label }} (€) <input name="{{ field }}" inputmode="{{ 'decimal' if field in ('gross', 'bonuses') else 'text' }}" autocomplete="off" value="{{ values[field] }}"></label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  <div class="actions">
+    <button>{{ "Save anyway" if warnings else "Save paycheck" }}</button>
+    <a href="/paychecks">Cancel</a>
+  </div>
+</form>
+{% if pdf_url %}<iframe class="pdf" src="{{ pdf_url }}#navpanes=0" title="Paycheck PDF"></iframe>{% endif %}
+</div>
+{% if editing %}
+<details class="card">
+  <summary>Remove this paycheck</summary>
+  <form class="form" method="post" action="{{ url }}/remove">
+    <p>The figures{% if pdf_url and not draft %} and the PDF{% endif %} are deleted{% if estimate is not none %}, and the estimate of {{ estimate | euro }} counts again{% endif %}. This cannot be undone.</p>
+    <div class="actions"><button class="danger">Remove paycheck</button></div>
+  </form>
+</details>
+{% endif %}
+{% endblock %}

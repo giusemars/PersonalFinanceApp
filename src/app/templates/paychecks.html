@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% from "_pay_fields.html" import period, difference %}
+{% block title %}Paychecks – Personal Finance{% endblock %}
+{% macro cell(payment) %}
+{% set id = payment.id %}
+{% set where = id.month.label %}
+{% if id.kind.value == "thirteenth" %}<small>13th payment</small><br>{% endif %}
+{% if payment.paycheck %}
+<a href="/paychecks/{{ id.job_id }}/{{ id.month }}/{{ id.kind.value }}" aria-label="Actual pay for {{ where }}: {{ payment.paycheck.net | euro }}">{{ payment.paycheck.net | euro }}</a><br>
+<small>{% if payment.expected is none %}Not expected{% else %}Estimated {{ payment.expected | euro }}{% endif %}<br>{{ difference(payment.amounts.difference) }}</small>
+{% else %}
+{{ payment.expected | euro }}
+{% if payment.has_arrived %}<br><small>{% if payment.is_missing %}<span class="missing">Paycheck missing</span>{% else %}Estimated{% endif %} · <a href="/paychecks/new?job={{ id.job_id }}&amp;month={{ id.month }}&amp;kind={{ id.kind.value }}" aria-label="Add the paycheck for {{ where }}">Add</a></small>{% endif %}
+{% endif %}
+{% endmacro %}
+{% macro totals(total) %}
+<td class="number">{{ total.expected | euro }}</td>
+<td class="number">{% if total.paychecks %}{{ total.actual | euro }}{% else %}–{% endif %}</td>
+<td class="number">{% if total.paychecks %}{{ difference(total.difference) }}{% else %}–{% endif %}</td>
+{% endmacro %}
+{% block content %}
+<div class="heading">
+  <h1>Paychecks</h1>
+  <div class="actions">
+    <a {% if not jobs %}class="button" {% endif %}href="/jobs/new">Add a job</a>
+    {% if jobs %}<a class="button" href="/paychecks/new">Add a paycheck</a>{% endif %}
+  </div>
+</div>
+{% if not jobs %}
+<section class="card empty">
+  <h2>No jobs yet</h2>
+  <p>Add each job with the net pay you expect and how long it lasts. This page then shows what you should receive month by month.</p>
+</section>
+{% else %}
+<section class="card" aria-labelledby="jobs-heading">
+  <h2 id="jobs-heading">Jobs</h2>
+  <ul class="jobs">
+    {% for job in jobs %}
+    {% set pay = job.pay_in(current) %}
+    <li>
+      <span><a href="/jobs/{{ job.id }}">{{ job.name }}</a><br><small>{{ period(job) }}</small></span>
+      <span>{% if pay %}{{ pay.cents | euro }}{% if job.first != job.last %} per month{% endif %}{% elif current < job.first %}Not started{% else %}Ended{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="card" aria-labelledby="year-heading">
+  <div class="heading">
+    <h2 id="year-heading">Net pay in {{ year }}</h2>
+    <nav class="years" aria-label="Year">
+      {% if previous %}<a href="/paychecks?year={{ previous }}">{{ previous }}</a>{% endif %}
+      {% if next %}<a href="/paychecks?year={{ next }}">{{ next }}</a>{% endif %}
+    </nav>
+  </div>
+  {% if overview.jobs %}
+  <dl class="totals">
+    <div><dt>Whole year</dt><dd>{{ overview.total.counted | euro }}</dd></div>
+    {% if year == current.year %}<div><dt>Up to {{ current.label }}</dt><dd>{{ overview.total_so_far.counted | euro }}</dd></div>{% endif %}
+    {% if overview.total.paychecks %}<div><dt>Actual minus estimated</dt><dd>{{ difference(overview.total.difference) }}</dd></div>{% endif %}
+    {% if overview.missing %}<div><dt>Paychecks missing</dt><dd>{{ overview.missing }}</dd></div>{% endif %}
+  </dl>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Month</th>
+          <th scope="col" class="number">Counted</th>
+          {% for job in overview.jobs %}<th scope="col" class="number">{{ job.name }}</th>{% endfor %}
+          <th scope="col" class="number">Estimated</th>
+          <th scope="col" class="number">Actual</th>
+          <th scope="col" class="number">Difference</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in overview.months %}
+        <tr class="{{ '' if row.has_arrived else 'forecast' }}" {% if row.month == current %}aria-current="date"{% endif %}>
+          <th scope="row">{{ month_names[row.month.number - 1] }}</th>
+          <td class="number"><strong>{{ row.total.counted | euro }}</strong></td>
+          {% for payments in row.payments %}
+          <td class="number">
+            {% for payment in payments %}
+            <div class="payment">{{ cell(payment) }}</div>
+            {% else %}–{% endfor %}
+          </td>
+          {% endfor %}
+          {{ totals(row.total) }}
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">Total</th>
+          <td class="number">{{ overview.total.counted | euro }}</td>
+          {% for total in overview.job_totals %}
+          <td class="number">{{ total.counted | euro }}{% if total.paychecks %}<br><small>Estimated {{ total.expected | euro }}<br>{{ difference(total.difference) }}</small>{% endif %}</td>
+          {% endfor %}
+          {{ totals(overview.total) }}
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <p><small>Counted is the actual pay where you added the paycheck, and the estimate otherwise. Difference is actual minus estimated, only for payments with a paycheck. Months in italics are still to come.</small></p>
+  {% else %}
+  <p>None of your jobs is active in {{ year }}.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

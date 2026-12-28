@@ -12,6 +12,7 @@
 *.qif
 *.xls
 *.xlsx
+*.pdf
 # Made-up test data is allowed
 !/tests/fixtures/**
 

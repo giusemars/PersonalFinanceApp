@@ -2,7 +2,7 @@
 
 A personal finance application, built mainly for my own use.
 
-**Status:** the app starts and creates its data file, but has no finance features yet.
+**Status:** you can add jobs, type in their paychecks and compare them with the pay you expected. Paycheck PDFs are kept, but their figures are not read automatically yet. Other income and expenses are not built yet.
 
 ## Run it
 
@@ -19,6 +19,16 @@ To try it with made-up data instead, kept in `data/`:
 ```powershell
 uv run --env-file dev.env finance
 ```
+
+## Teach the app a paycheck layout
+
+This copies the layout of a paycheck to a text file, with names and numbers hidden. The PDF is not changed, and nothing leaves the PC.
+
+```powershell
+uv run finance-mask "C:\path\to\paycheck.pdf" data\sample-1.txt
+```
+
+Read the text file before sharing it. Words the tool does not know become `Xxxx`. To keep harmless ones, add them at the end, such as `--keep Welfare Buoni`.
 
 ## Where things are
 

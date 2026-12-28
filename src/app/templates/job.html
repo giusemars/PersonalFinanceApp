@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "_pay_fields.html" import thirteenth_fields, month_field, no_pdfs_field, error_box, period %}
+{% block title %}{{ job.name }} – Personal Finance{% endblock %}
+{% block content %}
+<div>
+  <a href="/paychecks">All paychecks</a>
+  <h1>{{ job.name }}</h1>
+  <p>{{ period(job) }}</p>
+</div>
+
+<section class="card" aria-labelledby="pay-heading">
+  <h2 id="pay-heading">Expected net pay</h2>
+  <div class="scroll">
+    <table>
+      <thead><tr><th scope="col">From</th><th scope="col" class="number">Per month</th><th scope="col" class="number">13th payment</th><th scope="col"><span class="hidden">Actions</span></th></tr></thead>
+      <tbody>
+        {% for pay in job.pay %}
+        <tr>
+          <th scope="row">{{ pay.start.label }}{% if pay == current_pay %} <span class="tag">Now</span>{% endif %}</th>
+          <td class="number">{{ pay.cents | euro }}</td>
+          <td class="number">{% if pay.thirteenth %}{{ pay.thirteenth.cents | euro }} in {{ month_names[pay.thirteenth.month_number - 1] }}{% else %}None{% endif %}</td>
+          <td class="number">
+            {% if not loop.first %}
+            <form method="post" action="/jobs/{{ job.id }}/pay/{{ pay.start }}/remove">
+              <button class="quiet" aria-label="Remove the change from {{ pay.start.label }}">Remove</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<form class="card form" method="post" action="/jobs/{{ job.id }}/pay">
+  <div>
+    <h2>Change the pay</h2>
+    <p>Applies from the month you choose until the next change. Earlier months stay as they are. To correct an amount, choose the month it starts from.</p>
+  </div>
+  {{ error_box(pay_error) }}
+  <div class="fields">
+    {{ month_field("From", "start", values.start) }}
+    <label>Expected net pay per month (€)
+      <input name="amount" inputmode="decimal" autocomplete="off" required value="{{ values.amount }}">
+    </label>
+  </div>
+  {{ thirteenth_fields(values) }}
+  <div class="actions"><button>Save pay</button></div>
+</form>
+
+<form class="card form" method="post" action="/jobs/{{ job.id }}">
+  <div>
+    <h2>Name and period</h2>
+    <p>To end the job, set its last month. Pay changes outside the period are removed.</p>
+  </div>
+  {{ error_box(details_error) }}
+  <div class="fields">
+    <label>Name
+      <input name="name" maxlength="80" autocomplete="off" required value="{{ details.name }}">
+    </label>
+    {{ month_field("First month", "first", details.first) }}
+    {{ month_field("Last month", "last", details.last, required=false, hint="Leave empty for no end.") }}
+  </div>
+  {{ no_pdfs_field(details) }}
+  <div class="actions"><button>Save name and period</button></div>
+</form>
+
+<details class="card">
+  <summary>Delete this job</summary>
+  <form class="form" method="post" action="/jobs/{{ job.id }}/delete">
+    <p>This removes {{ job.name }} and all its expected pay, including past months.{% if paycheck_count %} <strong>It also deletes {{ paycheck_count }} actual paycheck{{ 's' if paycheck_count > 1 }} you added.</strong>{% endif %} It cannot be undone. If the job has ended, set its last month instead to keep its history.</p>
+    <div class="actions"><button class="danger">Delete {{ job.name }}</button></div>
+  </form>
+</details>
+{% endblock %}

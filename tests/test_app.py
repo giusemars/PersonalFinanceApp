@@ -7,6 +7,8 @@ from fastapi.testclient import TestClient
 
 from app.config import DEFAULT_PORT, load_config
 from app.web import create_app
+from core.jobs import Job
+from core.paychecks import Paycheck, PaymentId
 from core.ports import DataStoreInfo
 
 ORIGIN = "http://127.0.0.1:8765"
@@ -16,10 +18,27 @@ class FakeStore:
     def info(self) -> DataStoreInfo:
         return DataStoreInfo("made-up location", 7)
 
+    def jobs(self) -> list[Job]:
+        return []
+
+    def save_job(self, job: Job) -> None: ...
+
+    def delete_job(self, job_id: str) -> None: ...
+
+    def paychecks(self) -> list[Paycheck]:
+        return []
+
+    def save_paycheck(self, paycheck: Paycheck, pdf: bytes | None) -> None: ...
+
+    def paycheck_pdf(self, payment_id: PaymentId) -> bytes | None:
+        return None
+
+    def delete_paycheck(self, payment_id: PaymentId) -> None: ...
+
 
 @pytest.fixture
 def app() -> FastAPI:
-    app = create_app(FakeStore())
+    app = create_app(FakeStore(), read_pdf=lambda pdf: [])
 
     @app.post("/change")
     def change() -> str:

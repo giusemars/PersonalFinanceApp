@@ -5,13 +5,17 @@ import contextlib
 import socket
 import sys
 import webbrowser
+from pathlib import Path
 
 import uvicorn
 
 from app.config import load_config
 from app.security import HOST
 from app.web import create_app
+from core.masking import mask
+from core.pdf import PdfError
 from core.ports import DataStoreError
+from storage.pdf import read_words
 from storage.sqlite_store import SqliteDataStore
 
 
@@ -42,8 +46,35 @@ def run() -> None:
         sys.exit(str(error))
 
     server_config = uvicorn.Config(
-        create_app(store), host=HOST, port=config.port, log_level="warning"
+        create_app(store, read_words), host=HOST, port=config.port, log_level="warning"
     )
     # Uvicorn repeats Ctrl+C after it has shut down cleanly.
     with contextlib.suppress(KeyboardInterrupt):
         Server(server_config, open_browser=not arguments.no_browser).run()
+
+
+def run_mask() -> None:
+    """Write the layout of a paycheck PDF to a text file, with personal details hidden."""
+    parser = argparse.ArgumentParser(
+        prog="finance-mask",
+        description="Copy the layout of a paycheck PDF to a text file, hiding names and numbers. "
+        "The PDF is not changed, and nothing leaves this PC.",
+    )
+    parser.add_argument("pdf", type=Path, help="the paycheck")
+    parser.add_argument("output", type=Path, help="the text file to create")
+    parser.add_argument(
+        "--keep", nargs="+", default=[], metavar="WORD", help="harmless words to leave readable"
+    )
+    arguments = parser.parse_args()
+    try:
+        words = mask(read_words(arguments.pdf.read_bytes()), arguments.keep)
+        with arguments.output.open("x", encoding="utf-8") as file:
+            file.write("page\tleft\tright\ttop\tbottom\ttext\n")
+            for w in words:
+                file.write(f"{w.page}\t{w.left}\t{w.right}\t{w.top}\t{w.bottom}\t{w.text}\n")
+    except FileExistsError:
+        sys.exit(f"{arguments.output} already exists. Choose another name.")
+    except (OSError, PdfError) as error:
+        sys.exit(str(error))
+    print(f"Wrote {len(words)} words to {arguments.output}")
+    print("Read it before you share it: check that no name or other personal detail is left.")

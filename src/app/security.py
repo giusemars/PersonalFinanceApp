@@ -19,6 +19,8 @@ HEADERS = {
     "X-Content-Type-Options": "nosniff",
 }
 
+PDF_POLICY = "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'self'"
+
 
 def protect(app: FastAPI) -> None:
     @app.middleware("http")
@@ -31,6 +33,9 @@ def protect(app: FastAPI) -> None:
         else:
             response = await call_next(request)
         response.headers.update(HEADERS)
+        if response.headers.get("Content-Type") == "application/pdf":
+            # The app shows paychecks inside its own pages.
+            response.headers["Content-Security-Policy"] = PDF_POLICY
         return response
 
     # Refuses other host names, so a website cannot reach the app by pointing its domain here.

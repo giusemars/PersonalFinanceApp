@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_pay_fields.html" import thirteenth_fields, month_field, no_pdfs_field, error_box %}
+{% block title %}Add a job – Personal Finance{% endblock %}
+{% block content %}
+<h1>Add a job</h1>
+<form class="card form" method="post" action="/jobs">
+  {{ error_box(error) }}
+  <div class="fields">
+    <label>Name
+      <input name="name" maxlength="80" autocomplete="off" required value="{{ values.name }}">
+      <small>For example, the employer.</small>
+    </label>
+    <label>Expected net pay per month (€)
+      <input name="amount" inputmode="decimal" autocomplete="off" required value="{{ values.amount }}">
+      <small>What you receive after taxes. An estimate is fine.</small>
+    </label>
+    {{ month_field("First month", "first", values.first) }}
+  </div>
+  <fieldset class="period">
+    <legend>How long it lasts</legend>
+    <label class="choice"><input type="radio" name="period" value="once" {{ "checked" if values.period == "once" }}> Once, a single payment</label>
+    <label class="choice"><input type="radio" name="period" value="fixed" {{ "checked" if values.period == "fixed" }}> A fixed length</label>
+    <div class="fields when-fixed">
+      <label>Length <input name="length" inputmode="numeric" autocomplete="off" value="{{ values.length }}"></label>
+      <label>Unit
+        <select name="unit">
+          <option value="years" {{ "selected" if values.unit == "years" }}>Years</option>
+          <option value="months" {{ "selected" if values.unit == "months" }}>Months</option>
+        </select>
+      </label>
+    </div>
+    <label class="choice"><input type="radio" name="period" value="no-end" {{ "checked" if values.period == "no-end" }}> No end</label>
+  </fieldset>
+  {{ thirteenth_fields(values) }}
+  {{ no_pdfs_field(values) }}
+  <div class="actions">
+    <button>Add job</button>
+    <a href="/paychecks">Cancel</a>
+  </div>
+</form>
+{% endblock %}

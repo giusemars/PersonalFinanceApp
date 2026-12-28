@@ -4,6 +4,9 @@ from pathlib import Path
 
 import pytest
 
+from core.jobs import Job, Pay, PaymentKind, ThirteenthPayment
+from core.months import Month
+from core.paychecks import Breakdown, Paycheck, PaymentId
 from core.ports import DataStoreError
 from storage.migrate import Migration, load_migrations, upgrade
 from storage.sqlite_store import FILE_NAME, SqliteDataStore
@@ -70,3 +73,58 @@ def test_a_file_that_is_not_a_database_is_refused(tmp_path: Path) -> None:
     with pytest.raises(DataStoreError, match="not a readable data file"):
         SqliteDataStore(tmp_path)
     assert (tmp_path / FILE_NAME).read_text() == "not a database" * 100
+
+
+def test_jobs_are_kept_exactly(tmp_path: Path) -> None:
+    contract = Job.create("Contract", Month(2026, 3), 36, 1850_55, ThirteenthPayment(12, 1700_01))
+    contract = contract.with_pay(Pay(Month(2027, 1), 1900_00))
+    open_ended = Job.create("Bakery", Month(2026, 1), None, 500_00)
+    store = SqliteDataStore(tmp_path)
+    store.save_job(contract)
+    store.save_job(open_ended)
+    assert SqliteDataStore(tmp_path).jobs() == [open_ended, contract]
+
+    changed = contract.without_pay(Month(2027, 1))
+    store.save_job(changed)
+    assert store.jobs() == [open_ended, changed]
+
+
+def test_deleting_a_job_removes_its_pay(tmp_path: Path) -> None:
+    job = Job.create("Bakery", Month(2026, 1), None, 500_00)
+    store = SqliteDataStore(tmp_path)
+    store.save_job(job)
+    store.delete_job(job.id)
+    assert store.jobs() == []
+    assert query(tmp_path / FILE_NAME, "SELECT count(*) FROM job_pay") == 0
+
+
+def test_jobs_saved_before_paychecks_existed_are_kept(tmp_path: Path) -> None:
+    path = tmp_path / FILE_NAME
+    upgrade(path, load_migrations()[:2])
+    with closing(sqlite3.connect(path)) as connection, connection:
+        connection.execute("INSERT INTO job VALUES ('a', 'Bakery', '2026-01', NULL)")
+        connection.execute("INSERT INTO job_pay VALUES ('a', '2026-01', 50000, NULL, NULL)")
+    [job] = SqliteDataStore(tmp_path).jobs()
+    assert job == Job("a", "Bakery", Month(2026, 1), None, (Pay(Month(2026, 1), 500_00),))
+
+
+def test_paychecks_are_kept_until_their_job_is_deleted(tmp_path: Path) -> None:
+    job = Job.create("Bakery", Month(2026, 1), None, 500_00, has_pdfs=False)
+    store = SqliteDataStore(tmp_path)
+    store.save_job(job)
+    regular = PaymentId(job.id, Month(2026, 1), PaymentKind.REGULAR)
+    extra = PaymentId(job.id, Month(2026, 1), PaymentKind.THIRTEENTH)
+    full = Paycheck(regular, 510_01, Breakdown(700_01, 50_00, -10_00, 150_00, 50_00))
+    store.save_paycheck(Paycheck(regular, 1), b"old")
+    store.save_paycheck(full, b"%PDF")
+    store.save_paycheck(Paycheck(extra, 0), None)
+    store.save_job(job)
+    assert store.jobs() == [job]
+    assert store.paychecks() == [full, Paycheck(extra, 0)]
+    assert store.paycheck_pdf(regular) == b"%PDF"
+    assert store.paycheck_pdf(extra) is None
+
+    store.delete_paycheck(extra)
+    assert store.paychecks() == [full]
+    store.delete_job(job.id)
+    assert store.paychecks() == []

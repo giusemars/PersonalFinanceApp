@@ -5,6 +5,8 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-28
+
 ### Added
 
 - Project structure, context, requirements and architecture documents.
@@ -13,6 +15,16 @@ Versions follow [Semantic Versioning](https://semver.org).
 - App skeleton that opens in the browser and is reachable only from this PC (NFR-005, NFR-007).
 - SQLite data file with a versioned format, copied before each upgrade (NFR-004).
 - Automated check that storage stays separate from functionality (NFR-001).
+- Requirements for paychecks from several jobs: FR-016 to FR-019.
+- Jobs with their expected net pay, period and optional 13th payment, including pay changes over time (FR-016, FR-019).
+- Paychecks page with the expected pay of every job, month by month, and the current month on the home page (FR-016, FR-019).
+- Actual paychecks, typed in with an optional breakdown of gross pay, bonuses, taxes, contributions and other deductions, and a warning when the figures do not add up (FR-017).
+- Comparison of actual and estimated pay for each payment, job, month and year. The actual pay counts where there is a paycheck, and the estimate otherwise (FR-018).
+- Past paychecks not added yet are marked as missing, except for jobs that give no paycheck PDFs (FR-018, FR-019).
+- Paycheck PDFs, shown next to the figures while typing them in and kept with the paycheck. The figures are not read from the PDF yet (FR-017, in part).
+- `finance-mask` command that copies the layout of a paycheck PDF to a text file with names and numbers hidden, so that the app can learn the layout without real data (FR-017, NFR-003).
+- Decision to read PDFs with pdfplumber and keep them in the data file.
+- Git ignores PDF files, so that a paycheck is not committed by mistake (NFR-003).
 
 ### Fixed
 

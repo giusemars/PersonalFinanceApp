@@ -1,10 +1,21 @@
 {% extends "base.html" %}
+{% from "_pay_fields.html" import difference %}
 {% block content %}
 <h1>Your money</h1>
-<section class="card empty">
-  <h2>No transactions yet</h2>
-  <p>Recording income and expenses is the next feature to be built. This page will then show what you earned and spent this month.</p>
+{% if jobs %}
+<section class="card" aria-labelledby="pay-heading">
+  <h2 id="pay-heading">Paychecks in {{ overview.month.label }}</h2>
+  <p class="figure">{{ overview.total.counted | euro }}</p>
+  {% set total = overview.total %}
+  <p>{% if not total.paychecks %}Estimated net pay from all your jobs.{% elif total.actual == total.counted %}Actual net pay, {{ difference(total.difference) }} compared with the estimate.{% else %}{{ total.actual | euro }} actual and {{ (total.counted - total.actual) | euro }} still estimated.{% endif %} <a href="/paychecks">See every month</a></p>
 </section>
+{% else %}
+<section class="card empty">
+  <h2>Start with your paychecks</h2>
+  <p>Add your jobs to see how much you expect to earn each month.</p>
+  <p class="actions"><a class="button" href="/jobs/new">Add a job</a></p>
+</section>
+{% endif %}
 <section class="card" aria-labelledby="data-heading">
   <h2 id="data-heading">Your data</h2>
   <dl>

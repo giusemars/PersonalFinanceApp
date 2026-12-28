@@ -1,0 +1,42 @@
+{% macro thirteenth_fields(values) %}
+<fieldset class="thirteenth">
+  <legend>13th payment</legend>
+  <label class="choice"><input type="checkbox" name="has_thirteenth" value="yes" {{ "checked" if values.has_thirteenth }}> This job pays a 13th month</label>
+  <div class="fields when-thirteenth">
+    <label>Paid in
+      <select name="thirteenth_month">
+        {% for name in month_names %}
+        <option value="{{ loop.index }}" {{ "selected" if (values.thirteenth_month or "12") == loop.index | string }}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Net amount (€)
+      <input name="thirteenth_amount" inputmode="decimal" autocomplete="off" value="{{ values.thirteenth_amount }}">
+    </label>
+  </div>
+</fieldset>
+{% endmacro %}
+
+{% macro month_field(label, name, value, required=true, hint="") %}
+<label>{{ label }}
+  <input type="month" name="{{ name }}" value="{{ value }}" placeholder="2026-12" {{ "required" if required }}>
+  {% if hint %}<small>{{ hint }}</small>{% endif %}
+</label>
+{% endmacro %}
+
+{% macro no_pdfs_field(values) %}
+<label class="choice"><input type="checkbox" name="no_pdfs" value="yes" {{ "checked" if values.no_pdfs }}> This job gives no paycheck PDFs, so do not mark them as missing</label>
+{% endmacro %}
+
+{% macro difference(cents) %}<span class="{{ 'less' if cents < 0 else 'more' if cents > 0 }}">{{ "+" if cents > 0 }}{{ cents | euro }}</span>{% endmacro %}
+
+{% macro error_box(message) %}
+{% if message %}<p class="error" role="alert">{{ message }}</p>{% endif %}
+{% endmacro %}
+
+{% macro period(job) %}
+{%- if job.last == job.first %}{{ job.first.label }} only
+{%- elif job.last %}{{ job.first.label }} to {{ job.last.label }}
+{%- else %}From {{ job.first.label }}, no end
+{%- endif %}
+{%- endmacro %}
