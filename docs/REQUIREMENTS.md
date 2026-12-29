@@ -47,6 +47,7 @@ The criteria below are drafts until the requirement is built.
 ### FR-002: Categories
 
 - Each category is for either income or expenses, which cannot be changed later. Names are unique within each type.
+- If there are no categories when the app starts, it adds a default set of expense and income categories, which I can rename or delete.
 - Deleting a category that is in use moves its transactions to another category of the same type.
 
 ### FR-003: Record transactions by hand
@@ -67,6 +68,7 @@ The criteria below are drafts until the requirement is built.
 - A card refund is told apart from a transfer received, although the statement gives both the same type.
 - Identical payments on the same day in one statement are separate movements, not duplicates.
 - I see the transactions before they are saved, and can assign categories or skip rows. Rows are grouped by shop or person, and the category last used for each is suggested.
+- For a shop or person not imported before, one of the default categories is suggested if the name or reason makes it clear, such as a supermarket chain or "farmacia". A default category I renamed or deleted is not suggested this way.
 - Skipped rows are not remembered: they are offered again the next time.
 - Movements already imported are recognised, so the same or an overlapping statement can be imported again. Deleting an imported transaction makes its movement new again.
 - A transaction I entered by hand with the same amount, up to 3 days apart, is shown as a likely duplicate. I can link the two instead of adding another.

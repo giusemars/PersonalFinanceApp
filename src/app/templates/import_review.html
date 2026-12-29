@@ -32,7 +32,7 @@
     <div>
       {% set count = page.review.groups | sum(attribute="rows", start=()) | length %}
       <h2 id="open-heading">{{ count }} movement{{ "s" if count > 1 }} to import</h2>
-      <p>Choose a category for each shop or person. Open one to choose differently for a single movement. What you leave for later is not saved, and you can come back to it by choosing the same PDF again.</p>
+      <p>Choose a category for each shop or person. Some are already suggested, so check them before importing. Open one to choose differently for a single movement. What you leave for later is not saved, and you can come back to it by choosing the same PDF again.</p>
     </div>
     <ul class="groups">
       {% for group in page.review.groups %}

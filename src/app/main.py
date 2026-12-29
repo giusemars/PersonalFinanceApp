@@ -12,9 +12,10 @@ import uvicorn
 from app.config import load_config
 from app.security import HOST
 from app.web import create_app
+from core.defaults import default_categories
 from core.masking import mask
 from core.pdf import PdfError
-from core.ports import DataStoreError
+from core.ports import DataStore, DataStoreError
 from storage.mooney import read_statement
 from storage.pdf import read_words
 from storage.sqlite_store import SqliteDataStore
@@ -36,6 +37,13 @@ class Server(uvicorn.Server):
                 webbrowser.open(url)
 
 
+def add_default_categories(store: DataStore) -> None:
+    """Give the user something to start with, unless they have categories already (FR-002)."""
+    if not store.categories():
+        for category in default_categories():
+            store.save_category(category)
+
+
 def run() -> None:
     parser = argparse.ArgumentParser(prog="finance", description="Start Personal Finance.")
     parser.add_argument("--no-browser", action="store_true", help="do not open the browser")
@@ -43,6 +51,7 @@ def run() -> None:
     try:
         config = load_config()
         store = SqliteDataStore(config.data_folder)
+        add_default_categories(store)
     except (ValueError, DataStoreError) as error:
         sys.exit(str(error))
 

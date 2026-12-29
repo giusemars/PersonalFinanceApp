@@ -67,7 +67,7 @@ def import_pages(store: DataStore, read_statement: StatementReader) -> APIRouter
         categories = list(store.categories())
         entries = select(store.transactions(), categories, Filter()).entries
         settled = list(store.settled_movements())
-        found = review(statement, settled, entries, store.jobs(), store.paychecks())
+        found = review(statement, settled, entries, store.jobs(), store.paychecks(), categories)
         return Page(found, categories, settled)
 
     def choose_page(request: Request, error: str = "") -> HTMLResponse:

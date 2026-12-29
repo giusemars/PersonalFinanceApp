@@ -8,6 +8,7 @@ from datetime import date, timedelta
 from enum import Enum
 from uuid import uuid4
 
+from core.defaults import CASH, FEES, shop_category, transfer_category
 from core.errors import InvalidInput
 from core.jobs import Job, PaymentKind
 from core.months import Month
@@ -156,6 +157,7 @@ def review(
     entries: Sequence[Entry],
     jobs: Sequence[Job],
     paychecks: Sequence[Paycheck],
+    categories: Sequence[Category] = (),
 ) -> Review:
     """Compare a statement with what is already saved."""
     known: dict[object, list[Settled]] = defaultdict(list)
@@ -195,7 +197,12 @@ def review(
 
     learned = _learned_categories(settled, entries)
     groups = [
-        Group(rows[0].movement.who, tuple(rows), learned.get(key)) for key, rows in grouped.items()
+        Group(
+            rows[0].movement.who,
+            tuple(rows),
+            learned.get(key) or _usual_category(rows, categories),
+        )
+        for key, rows in grouped.items()
     ]
     groups.sort(key=lambda group: (-len(group.rows), group.who.casefold(), group.key))
     return Review(tuple(groups), tuple(done))
@@ -260,6 +267,33 @@ def _learned_categories(
         if old.transaction_id in categories:
             learned[_group_key(old.movement)] = categories[old.transaction_id]
     return learned
+
+
+def _usual_category(rows: Iterable[Row], categories: Iterable[Category]) -> str | None:
+    """The category that suits all of the movements, if it has not been renamed or deleted."""
+    ids = {(category.kind, category.name.casefold()): category.id for category in categories}
+    found = {_usual_name(row.movement) for row in rows}
+    if len(found) != 1:
+        return None
+    kind, name = found.pop()
+    return ids.get((kind, name.casefold())) if name else None
+
+
+def _usual_name(movement: Movement) -> tuple[TransactionKind, str | None]:
+    received = movement.cents > 0
+    match movement.kind:
+        case MovementKind.CARD | MovementKind.REFUND:
+            return TransactionKind.EXPENSE, shop_category(movement.who)
+        case MovementKind.TRANSFER:
+            kind = TransactionKind.INCOME if received else TransactionKind.EXPENSE
+            return kind, transfer_category(movement.description, received)
+        case MovementKind.FEE:
+            return TransactionKind.EXPENSE, FEES
+        case MovementKind.CASH:
+            return TransactionKind.EXPENSE, CASH
+        case _:
+            # A salary is matched to a job's payment instead.
+            return TransactionKind.EXPENSE, None
 
 
 def _payment_options(
