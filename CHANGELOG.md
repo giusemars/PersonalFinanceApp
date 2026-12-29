@@ -5,6 +5,8 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
 ### Added
 
 - Income and expense categories that can be added, renamed, and deleted after moving their transactions to another one (FR-002).

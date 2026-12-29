@@ -1,6 +1,6 @@
 [project]
 name = "personal-finance-app"
-version = "0.1.0"
+version = "0.2.0"
 description = "Local web app that shows how much I earn and spend, so I can plan."
 readme = "README.md"
 requires-python = ">=3.14"

@@ -21,20 +21,20 @@ Out of scope: separate accounts, investments, multiple currencies, phone access,
 | ID | Requirement | Priority | Status | Version |
 | --- | --- | --- | --- | --- |
 | FR-001 | Manage accounts, each with a name and an opening balance. | Must | Dropped | |
-| FR-002 | Manage income and expense categories. | Must | Agreed | |
-| FR-003 | Record income and expenses by hand. | Must | Agreed | |
-| FR-004 | Edit and delete transactions. | Must | Agreed | |
+| FR-002 | Manage income and expense categories. | Must | Done | 0.2.0 |
+| FR-003 | Record income and expenses by hand. | Must | Done | 0.2.0 |
+| FR-004 | Edit and delete transactions. | Must | Done | 0.2.0 |
 | FR-005 | Show my total money: a starting amount plus all income minus all expenses. | Must | Agreed | |
-| FR-006 | Browse transactions, filtered by date, type and category. | Must | Agreed | |
-| FR-007 | Import transactions from a file exported by the bank. | Must | Agreed | |
-| FR-008 | Detect likely duplicates during import. | Must | Agreed | |
+| FR-006 | Browse transactions, filtered by date, type and category. | Must | Done | 0.2.0 |
+| FR-007 | Import transactions from a file exported by the bank. | Must | Done | 0.2.0 |
+| FR-008 | Detect likely duplicates during import. | Must | Done | 0.2.0 |
 | FR-009 | Create recurring transactions automatically on a schedule. | Must | Agreed | |
 | FR-010 | Set monthly and yearly budgets per category. | Must | Agreed | |
 | FR-011 | Compare each budget with actual spending. | Must | Agreed | |
 | FR-012 | Report income, expenses and the difference between them, by month and by category, with charts. | Must | Agreed | |
 | FR-013 | Export all data to an open format. | Must | Agreed | |
 | FR-014 | Forecast income, expenses and total money for the coming months. | Must | Agreed | |
-| FR-015 | Exclude movements between my own bank accounts from income and expenses. | Must | Agreed | |
+| FR-015 | Exclude movements between my own bank accounts from income and expenses. | Must | Done | 0.2.0 |
 | FR-016 | Estimate the paychecks of each job: a monthly net amount over a period, plus an optional 13th payment. | Must | Done | 0.1.0 |
 | FR-017 | Add a job's actual paycheck from its PDF, checking the figures before they are saved. | Must | Agreed | |
 | FR-018 | Use the actual paycheck in place of the estimate, and show the difference between them. | Must | Agreed | |
