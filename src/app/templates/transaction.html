@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "_pay_fields.html" import error_box %}
+{% from "_category_options.html" import category_options %}
+{% set title = "Edit transaction" if transaction else "Add a transaction" %}
+{% block title %}{{ title }} – Personal Finance{% endblock %}
+{% block content %}
+<div>
+  <a href="/transactions">Transactions</a>
+  <h1>{{ title }}</h1>
+</div>
+{% if not categories %}
+<section class="card empty">
+  <h2>Add a category first</h2>
+  <p>Each transaction belongs to a category, such as Groceries. The category says whether it is income or an expense.</p>
+  <p class="actions"><a class="button" href="/categories">Add a category</a></p>
+</section>
+{% else %}
+<form class="card form" method="post" action="/transactions{% if transaction %}/{{ transaction.id }}{% endif %}">
+  {% if not transaction %}<p>Pay from your jobs belongs in <a href="/paychecks">Paychecks</a>, not here.</p>{% endif %}
+  {{ error_box(error) }}
+  <div class="fields">
+    <label>Date
+      <input type="date" name="day" required value="{{ values.day }}">
+    </label>
+    <label>Amount (€)
+      <input name="amount" autocomplete="off" required value="{{ values.amount }}">
+      <small>For a refund, choose the category of the expense and type a minus sign.</small>
+    </label>
+    <label>Category
+      <select name="category" required>
+        <option value="">Choose a category</option>
+        {{ category_options(categories, kinds, values.category) }}
+      </select>
+      <small>Sets whether this is income or an expense.</small>
+    </label>
+  </div>
+  <div class="fields">
+    <label>Description
+      <input name="description" maxlength="200" autocomplete="off" value="{{ values.description }}">
+      <small>Optional.</small>
+    </label>
+  </div>
+  <div class="actions">
+    <button>{{ "Save changes" if transaction else "Add transaction" }}</button>
+    <a href="/transactions">Cancel</a>
+  </div>
+</form>
+{% if transaction %}
+<details class="card">
+  <summary>Delete this transaction</summary>
+  <form class="form" method="post" action="/transactions/{{ transaction.id }}/delete">
+    <p>This cannot be undone.</p>
+    <div class="actions"><button class="danger">Delete transaction</button></div>
+  </form>
+</details>
+{% endif %}
+{% endif %}
+{% endblock %}

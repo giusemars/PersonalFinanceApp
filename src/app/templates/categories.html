@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_pay_fields.html" import error_box %}
+{% block title %}Categories – Personal Finance{% endblock %}
+{% block content %}
+<h1>Categories</h1>
+<form class="card form" method="post" action="/categories">
+  <h2>Add a category</h2>
+  {{ error_box(error) }}
+  <div class="fields">
+    <label>Name
+      <input name="name" maxlength="40" autocomplete="off" required value="{{ name }}">
+      <small>For example, Groceries.</small>
+    </label>
+    <label>Type
+      <select name="kind">
+        {% for option in kinds %}
+        <option value="{{ option.value }}" {{ "selected" if kind == option.value }}>{{ option.value | capitalize }}</option>
+        {% endfor %}
+      </select>
+      <small>This cannot be changed later.</small>
+    </label>
+  </div>
+  <div class="actions"><button>Add category</button></div>
+</form>
+{% for option in kinds %}
+<section class="card" aria-labelledby="{{ option.value }}-heading">
+  <h2 id="{{ option.value }}-heading">{{ "Expenses" if option.value == "expense" else "Income" }}</h2>
+  <ul class="jobs">
+    {% for category in categories if category.kind == option %}
+    <li>
+      <a href="/categories/{{ category.id }}">{{ category.name }}</a>
+      <span>{% if counts[category.id] %}<a href="/transactions?category={{ category.id }}" aria-label="Transactions in {{ category.name }}">{{ counts[category.id] }} transaction{{ "s" if counts[category.id] > 1 }}</a>{% else %}<small>Not used yet</small>{% endif %}</span>
+    </li>
+    {% else %}
+    <li><small>None yet.</small></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+{% endblock %}

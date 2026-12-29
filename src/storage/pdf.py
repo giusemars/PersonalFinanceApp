@@ -1,4 +1,4 @@
-"""Reads the text of PDF files (FR-017)."""
+"""Reads the text of PDF files (FR-007, FR-017)."""
 
 import io
 import logging
@@ -9,14 +9,17 @@ from pdfplumber.utils.exceptions import PdfminerException
 
 from core.pdf import PdfError, Word
 
-MAX_PAGES = 20
+MAX_PAGES = 100
 
 # Harmless oddities in a file would otherwise fill the console, sometimes quoting its content.
 logging.getLogger("pdfminer").setLevel(logging.CRITICAL)
 
 
-def read_words(pdf: bytes) -> list[Word]:
-    """All words in reading order. Raises PdfError if there is no text to read."""
+def read_words(pdf: bytes, space: float = 3) -> list[Word]:
+    """All words in reading order. Raises PdfError if there is no text to read.
+
+    A gap wider than `space` points separates two words.
+    """
     try:
         with pdfplumber.open(io.BytesIO(pdf)) as document:
             if len(document.pages) > MAX_PAGES:
@@ -31,7 +34,7 @@ def read_words(pdf: bytes) -> list[Word]:
                     str(word["text"]),
                 )
                 for number, page in enumerate(document.pages, start=1)
-                for word in page.extract_words()
+                for word in page.extract_words(x_tolerance=space)
             ]
     except PdfError:
         raise

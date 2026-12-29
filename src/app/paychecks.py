@@ -8,7 +8,7 @@ from urllib.parse import urlencode
 from fastapi import APIRouter, File, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.responses import HTMLResponse
 
-from app.drafts import Draft, Drafts
+from app.drafts import Draft, Drafts, read_pdf_upload
 from app.pages import go_to, templates
 from core.errors import InvalidInput
 from core.jobs import Job, PaymentKind
@@ -28,7 +28,6 @@ Text = Annotated[str, Form()]
 Values = Mapping[str, str]
 
 LOST_DRAFT = "The PDF is no longer in memory. Choose it again."
-MAX_PDF_BYTES = 10 * 1024 * 1024
 
 # Form fields of the breakdown, in the order they are shown, with their names on the page.
 BREAKDOWN = {
@@ -42,7 +41,7 @@ BREAKDOWN = {
 
 def paycheck_pages(store: DataStore, read_pdf: PdfReader, today: Callable[[], date]) -> APIRouter:
     router = APIRouter()
-    drafts = Drafts()
+    drafts = Drafts[Draft]()
 
     def find(payment_id: PaymentId) -> Paycheck | None:
         return next((p for p in store.paychecks() if p.id == payment_id), None)
@@ -281,11 +280,7 @@ def paycheck_pages(store: DataStore, read_pdf: PdfReader, today: Callable[[], da
 
 
 def _draft(upload: UploadFile, read_pdf: PdfReader) -> Draft:
-    pdf = upload.file.read(MAX_PDF_BYTES + 1)
-    if len(pdf) > MAX_PDF_BYTES:
-        raise InvalidInput("This file is larger than 10 MB.")
-    if not pdf.startswith(b"%PDF-"):
-        raise InvalidInput("Choose a PDF file.")
+    pdf = read_pdf_upload(upload)
     try:
         read_pdf(pdf)
     except PdfError as error:

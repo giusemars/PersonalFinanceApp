@@ -1,6 +1,7 @@
 """Turns templates into pages."""
 
 import calendar
+from datetime import date
 from pathlib import Path
 
 from fastapi.responses import RedirectResponse
@@ -13,6 +14,13 @@ FOLDER = Path(__file__).parent
 templates = Jinja2Templates(directory=FOLDER / "templates")
 templates.env.filters["euro"] = format_euro
 templates.env.globals["month_names"] = list(calendar.month_name)[1:]
+
+
+def format_day(day: date) -> str:
+    return f"{day.day} {calendar.month_abbr[day.month]} {day.year}"
+
+
+templates.env.filters["day"] = format_day
 
 
 def go_to(path: str) -> RedirectResponse:

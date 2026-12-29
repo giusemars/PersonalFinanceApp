@@ -1,5 +1,6 @@
 import sqlite3
 from contextlib import closing
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -8,6 +9,8 @@ from core.jobs import Job, Pay, PaymentKind, ThirteenthPayment
 from core.months import Month
 from core.paychecks import Breakdown, Paycheck, PaymentId
 from core.ports import DataStoreError
+from core.statements import Import, Movement, MovementKind, Settled
+from core.transactions import Category, Transaction, TransactionKind
 from storage.migrate import Migration, load_migrations, upgrade
 from storage.sqlite_store import FILE_NAME, SqliteDataStore
 
@@ -128,3 +131,59 @@ def test_paychecks_are_kept_until_their_job_is_deleted(tmp_path: Path) -> None:
     assert store.paychecks() == [full]
     store.delete_job(job.id)
     assert store.paychecks() == []
+
+
+def test_transactions_are_kept_newest_first(tmp_path: Path) -> None:
+    store = SqliteDataStore(tmp_path)
+    food = Category("food", "Food", TransactionKind.EXPENSE)
+    fun = Category("fun", "fun", TransactionKind.EXPENSE)
+    store.save_category(fun)
+    store.save_category(food)
+    old = Transaction("a", date(2026, 1, 1), 1_01, "food", "Bread")
+    first = Transaction("b", date(2026, 1, 2), 2_00, "food")
+    second = Transaction("c", date(2026, 1, 2), 2_00, "food")
+    for transaction in (first, second, old, first):
+        store.save_transaction(transaction)
+    assert SqliteDataStore(tmp_path).categories() == [food, fun]
+    assert SqliteDataStore(tmp_path).transactions() == [second, first, old]
+
+    with pytest.raises(sqlite3.IntegrityError):
+        store.delete_category("food", None)
+    store.delete_category("food", "fun")
+    assert store.categories() == [fun]
+    assert {t.category_id for t in store.transactions()} == {"fun"}
+
+
+def test_transactions_saved_before_refunds_existed_are_kept(tmp_path: Path) -> None:
+    path = tmp_path / FILE_NAME
+    upgrade(path, load_migrations()[:5])
+    with closing(sqlite3.connect(path)) as connection, connection:
+        connection.execute("INSERT INTO category VALUES ('food', 'Food', 'expense')")
+        for name in "ab":
+            connection.execute(
+                'INSERT INTO "transaction" VALUES (?, ?, ?, ?, ?)',
+                (name, "2026-01-01", 1_00, "food", "Bread"),
+            )
+    store = SqliteDataStore(tmp_path)
+    assert [t.id for t in store.transactions()] == ["b", "a"]
+    refund = Transaction("c", date(2026, 1, 2), -1_00, "food")
+    store.save_transaction(refund)
+    assert store.transactions()[0] == refund
+
+
+def test_import_is_saved_completely_or_not_at_all(tmp_path: Path) -> None:
+    store = SqliteDataStore(tmp_path)
+    store.save_category(Category("food", "Food", TransactionKind.EXPENSE))
+    day = date(2026, 1, 2)
+    movement = Movement(day, day, -1_00, MovementKind.CARD, "Bar", "POS BAR", "Bar, Rome")
+    bought = Transaction("t", day, 1_00, "food")
+    settled = (Settled("a", movement, "t"), Settled("b", movement))
+    with pytest.raises(sqlite3.IntegrityError):
+        store.save_import(Import((*settled, Settled("c", movement, "missing")), (bought,), ()))
+    assert (store.transactions(), store.settled_movements()) == ([], [])
+
+    store.save_import(Import(settled, (bought,), ()))
+    assert store.settled_movements() == list(settled)
+    store.delete_transaction("t")
+    store.forget_movement("b")
+    assert store.settled_movements() == []

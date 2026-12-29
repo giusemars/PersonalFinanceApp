@@ -15,6 +15,7 @@ from app.web import create_app
 from core.masking import mask
 from core.pdf import PdfError
 from core.ports import DataStoreError
+from storage.mooney import read_statement
 from storage.pdf import read_words
 from storage.sqlite_store import SqliteDataStore
 
@@ -46,7 +47,10 @@ def run() -> None:
         sys.exit(str(error))
 
     server_config = uvicorn.Config(
-        create_app(store, read_words), host=HOST, port=config.port, log_level="warning"
+        create_app(store, read_words, read_statement),
+        host=HOST,
+        port=config.port,
+        log_level="warning",
     )
     # Uvicorn repeats Ctrl+C after it has shut down cleanly.
     with contextlib.suppress(KeyboardInterrupt):

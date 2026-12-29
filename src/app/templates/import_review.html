@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% from "_pay_fields.html" import error_box, difference %}
+{% block title %}Check the statement – Personal Finance{% endblock %}
+{% macro option(value, label, chosen) %}<option value="{{ value }}"{{ " selected" if value == chosen }}>{{ label }}</option>{% endmacro %}
+{% macro signed(cents) %}{% if cents > 0 %}{{ difference(cents) }}{% else %}{{ cents | euro }}{% endif %}{% endmacro %}
+{% macro meanings(is_income, chosen) %}
+{% if is_income %}
+<optgroup label="Income">{% for c in incomes %}{{ option("category:" ~ c.id, c.name, chosen) }}{% endfor %}</optgroup>
+<optgroup label="Refund, lowers the spending in">{% for c in expenses %}{{ option("category:" ~ c.id, c.name, chosen) }}{% endfor %}</optgroup>
+{% else %}
+<optgroup label="Expenses">{% for c in expenses %}{{ option("category:" ~ c.id, c.name, chosen) }}{% endfor %}</optgroup>
+{% endif %}
+<optgroup label="Not counted">{{ option("internal", "Between my own accounts", chosen) }}</optgroup>
+{% endmacro %}
+{% block content %}
+<div>
+  <a href="/import">Choose another statement</a>
+  <h1>Check the statement</h1>
+  <p>Up to {{ statement.closing_day | day }}. Opening balance {{ statement.opening | euro }}, closing balance {{ statement.closing | euro }}.</p>
+</div>
+{{ error_box(error) }}
+{% if statement.gap %}
+<div class="warning" role="alert"><p>The movements do not add up to the closing balance: {{ statement.gap | euro }} is unexplained. Some movements may be missing or misread, so compare them with the PDF before importing.</p></div>
+{% endif %}
+{% if not page.categories %}
+<div class="warning"><p>You have no categories yet. <a href="/categories">Add some</a>, then reload this page.</p></div>
+{% endif %}
+<form class="form" method="post" action="{{ url }}">
+  <input type="hidden" name="version" value="{{ page.version }}">
+  {% if page.review.groups %}
+  <section class="card form" aria-labelledby="open-heading">
+    <div>
+      {% set count = page.review.groups | sum(attribute="rows", start=()) | length %}
+      <h2 id="open-heading">{{ count }} movement{{ "s" if count > 1 }} to import</h2>
+      <p>Choose a category for each shop or person. Open one to choose differently for a single movement. What you leave for later is not saved, and you can come back to it by choosing the same PDF again.</p>
+    </div>
+    <ul class="groups">
+      {% for group in page.review.groups %}
+      {% set is_income = group.total > 0 %}
+      {% set name = "group-" ~ group.key %}
+      <li>
+        <div class="group">
+          <span><strong>{{ group.who }}</strong><br><small>{{ group.rows | length }} movement{{ "s" if group.rows | length > 1 }}, {{ signed(group.total) }}</small></span>
+          <select name="{{ name }}" aria-label="Category for {{ group.who }}">
+            {{ option("later", "Decide later", values[name]) }}
+            {{ meanings(is_income, values[name]) }}
+          </select>
+        </div>
+        <details {{ "open" if group.needs_attention }}>
+          <summary><small>Show movements</small></summary>
+          <ul class="movements">
+            {% for row in group.rows %}
+            {% set chosen = values["row-" ~ row.index] %}
+            <li>
+              <span>{{ row.movement.day | day }}<br>{{ signed(row.movement.cents) }}</span>
+              <span class="description"><small>{{ row.movement.text }}</small>
+                {% if row.recorded %}<br><span class="missing">Maybe already recorded:</span> <small>{{ row.recorded.transaction.day | day }}, {{ row.recorded.category.name }}{% if row.recorded.transaction.description %}, {{ row.recorded.transaction.description }}{% endif %}</small>{% endif %}
+                {% if row.suggested_payment %}<br><small>Looks like pay from a job. Check that it is the right one.</small>{% elif row.movement.kind.value == "salary" and not row.payments %}<br><small>To match this to a job, <a href="/paychecks">add the job</a> with a period that includes this month.</small>{% endif %}
+              </span>
+              <select name="row-{{ row.index }}" aria-label="What to do with {{ row.movement.day | day }}, {{ row.movement.cents | euro }}">
+                {{ option("", "As chosen above", chosen) }}
+                {{ option("later", "Decide later", chosen) }}
+                {% if row.recorded %}{{ option("recorded", "Already recorded, do not add", chosen) }}{% endif %}
+                {% if row.payments %}
+                <optgroup label="Pay from your jobs">
+                  {% for p in row.payments %}
+                  {{ option(payment_value(p.id), p.job_name ~ ", " ~ p.id.month.label ~ (", 13th payment" if p.id.kind.value == "thirteenth" else "") ~ (" (paycheck " ~ (p.actual | euro) ~ ")" if p.actual is not none else " (estimated " ~ (p.expected | euro) ~ ")"), chosen) }}
+                  {% endfor %}
+                </optgroup>
+                {% endif %}
+                {{ meanings(is_income, chosen) }}
+              </select>
+            </li>
+            {% endfor %}
+          </ul>
+        </details>
+      </li>
+      {% endfor %}
+    </ul>
+    <p><small>Pay matched to a job is not added as a transaction. If that payment has no paycheck yet, the amount received becomes its actual pay.</small></p>
+    <div class="actions"><button>Import</button><a href="/transactions">Close</a></div>
+  </section>
+  {% else %}
+  <section class="card empty">
+    <h2>Everything is imported</h2>
+    <p>Every movement in this statement has been dealt with.</p>
+    <p class="actions"><a class="button" href="/transactions?from=&amp;to=">See all transactions</a></p>
+  </section>
+  {% endif %}
+  {% if page.review.settled %}
+  <details class="card">
+    <summary>{{ page.review.settled | length }} already dealt with</summary>
+    <ul class="movements">
+      {% for row in page.review.settled %}
+      <li>
+        <span>{{ row.movement.day | day }}<br>{{ signed(row.movement.cents) }}</span>
+        <span class="description">{{ row.movement.description }}</span>
+        <span>{% if row.settled.transaction_id %}<a href="/transactions/{{ row.settled.transaction_id }}">Transaction</a>{% elif row.settled.payment_id %}{% set p = row.settled.payment_id %}<a href="/paychecks/{{ p.job_id }}/{{ p.month }}/{{ p.kind.value }}">Paycheck</a>{% else %}<small>Between my own accounts</small> <button class="quiet" name="undo" value="{{ row.settled.id }}" aria-label="Undo for {{ row.movement.day | day }}, {{ row.movement.cents | euro }}">Undo</button>{% endif %}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+</form>
+{% endblock %}

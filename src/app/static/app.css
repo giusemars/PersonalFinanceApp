@@ -27,7 +27,8 @@ body {
   border-bottom: 1px solid var(--line);
   padding: 0.9rem 1.5rem;
   display: flex;
-  gap: 1.5rem;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
 }
 
 .brand {
@@ -70,7 +71,7 @@ a { color: var(--accent); }
 small { color: var(--muted); font-size: 0.875rem; font-weight: 400; }
 .hidden { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 .heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
-.years { display: flex; gap: 1rem; }
+.years, .links { display: flex; gap: 1rem; }
 .figure { color: var(--text); font-size: 2rem; font-weight: 600; line-height: 1.3; }
 .totals { margin: 0.5rem 0 1rem; }
 .totals dd { font-size: 1.25rem; font-weight: 600; }
@@ -81,7 +82,7 @@ small { color: var(--muted); font-size: 0.875rem; font-weight: 400; }
 .jobs li > :first-child { min-width: 0; overflow-wrap: anywhere; }
 .jobs li > :last-child { flex: none; }
 
-.scroll { overflow-x: auto; }
+.scroll { position: relative; overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
 thead th { color: var(--muted); font-size: 0.875rem; font-weight: 500; }
@@ -147,3 +148,16 @@ main:has(.beside) { max-width: 90rem; }
   .beside { display: grid; grid-template-columns: minmax(20rem, 2fr) 3fr; gap: 1.25rem; align-items: start; }
   .beside .pdf { position: sticky; top: 1rem; height: calc(100vh - 2rem); }
 }
+
+.filters > label { flex-basis: 10rem; }
+.day { white-space: nowrap; }
+.description { overflow-wrap: anywhere; }
+
+.groups, .movements { list-style: none; margin: 0; padding: 0; }
+.groups > li { padding: 0.75rem 0; border-top: 1px solid var(--line); }
+.group { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.group > :first-child { flex: 1 1 12rem; overflow-wrap: anywhere; }
+.group > select { flex: 0 1 18rem; }
+.movements > li { display: grid; grid-template-columns: 7rem minmax(0, 1fr) minmax(0, 18rem); gap: 0.5rem 1rem; padding: 0.6rem 0; border-top: 1px solid var(--line); }
+details > .movements { margin-top: 0.5rem; }
+@media (max-width: 40rem) { .movements > li { grid-template-columns: minmax(0, 1fr); } }

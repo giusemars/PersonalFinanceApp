@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_pay_fields.html" import error_box %}
+{% block title %}{{ category.name }} – Personal Finance{% endblock %}
+{% block content %}
+<div>
+  <a href="/categories">All categories</a>
+  <h1>{{ category.name }}</h1>
+  <p>{{ category.kind.value | capitalize }} category</p>
+</div>
+<form class="card form" method="post" action="/categories/{{ category.id }}">
+  <h2>Rename</h2>
+  {{ error_box(name_error) }}
+  <div class="fields">
+    <label>Name
+      <input name="name" maxlength="40" autocomplete="off" required value="{{ name }}">
+    </label>
+  </div>
+  <div class="actions"><button>Save name</button></div>
+</form>
+<details class="card" {{ "open" if delete_error }}>
+  <summary>Delete this category</summary>
+  {% if count and not others %}
+  <p>It has {{ count }} transaction{{ "s" if count > 1 }}. <a href="/categories">Add another {{ category.kind.value }} category</a> to move them to first.</p>
+  {% else %}
+  <form class="form" method="post" action="/categories/{{ category.id }}/delete">
+    {{ error_box(delete_error) }}
+    {% if count %}
+    <p>Its {{ count }} transaction{{ "s" if count > 1 }} will be kept and moved. This cannot be undone.</p>
+    <div class="fields">
+      <label>Move to
+        <select name="move_to" required>
+          <option value="">Choose a category</option>
+          {% for other in others %}<option value="{{ other.id }}">{{ other.name }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    {% else %}
+    <p>It has no transactions.</p>
+    {% endif %}
+    <div class="actions"><button class="danger">Delete {{ category.name }}</button></div>
+  </form>
+  {% endif %}
+</details>
+{% endblock %}

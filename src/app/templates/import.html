@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_pay_fields.html" import error_box %}
+{% block title %}Import a statement – Personal Finance{% endblock %}
+{% block content %}
+<div>
+  <a href="/transactions">Transactions</a>
+  <h1>Import a statement</h1>
+</div>
+<form class="card form" method="post" action="/import" enctype="multipart/form-data">
+  {{ error_box(error) }}
+  <div class="fields">
+    <label>Statement of the Mooney prepaid card (PDF)
+      <input type="file" name="pdf" accept="application/pdf,.pdf" required>
+      <small>You check every movement before it is saved. The PDF itself is not kept. A long statement takes a few seconds to read.</small>
+    </label>
+  </div>
+  <div class="actions"><button>Read statement</button></div>
+</form>
+{% endblock %}

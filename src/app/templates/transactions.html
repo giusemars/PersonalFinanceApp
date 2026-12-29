@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "_pay_fields.html" import difference, error_box %}
+{% from "_category_options.html" import category_options %}
+{% block title %}Transactions – Personal Finance{% endblock %}
+{% block content %}
+<div class="heading">
+  <h1>Transactions</h1>
+  <div class="actions"><a href="/import">Import a statement</a><a class="button" href="/transactions/new">Add a transaction</a></div>
+</div>
+{% if not has_any %}
+<section class="card empty">
+  <h2>No transactions yet</h2>
+  <p>Record what you spend and receive, apart from the pay from your jobs, which is in <a href="/paychecks">Paychecks</a>. You can also <a href="/import">import your bank statement</a>.</p>
+</section>
+{% else %}
+<form class="card form" method="get" action="/transactions">
+  {{ error_box(error) }}
+  <div class="fields filters">
+    <label>From <input type="date" name="from" value="{{ values.from }}"></label>
+    <label>To <input type="date" name="to" value="{{ values.to }}"></label>
+    <label>Type
+      <select name="type">
+        <option value="">All</option>
+        {% for kind in kinds %}
+        <option value="{{ kind.value }}" {{ "selected" if values.type == kind.value }}>{{ kind.value | capitalize }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Category
+      <select name="category">
+        <option value="">All</option>
+        {{ category_options(categories, kinds, values.category) }}
+      </select>
+    </label>
+  </div>
+  <div class="actions">
+    <button>Filter</button>
+    <a href="/transactions">This month</a>
+    <a href="/transactions?from=&amp;to=">All transactions</a>
+  </div>
+</form>
+{% if not error %}
+<section class="card" aria-label="Results">
+  {% if selection.entries %}
+  <dl class="totals">
+    <div><dt>Income</dt><dd>{{ selection.income | euro }}</dd></div>
+    <div><dt>Expenses</dt><dd>{{ selection.expenses | euro }}</dd></div>
+    <div><dt>Difference</dt><dd>{{ difference(selection.difference) }}</dd></div>
+  </dl>
+  <p><small>Only the transactions below. Pay from your jobs is not included.</small></p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Category</th><th scope="col" class="number">Amount</th><th scope="col"><span class="hidden">Actions</span></th></tr></thead>
+      <tbody>
+        {% for entry in selection.entries %}
+        {% set item = entry.transaction %}
+        <tr>
+          <td class="day">{{ item.day | day }}</td>
+          <td class="description">{{ item.description or "–" }}</td>
+          <td>{{ entry.category.name }}</td>
+          <td class="number">{% if entry.signed > 0 %}{{ difference(entry.signed) }}{% else %}{{ entry.signed | euro }}{% endif %}</td>
+          <td class="number"><a href="/transactions/{{ item.id }}" aria-label="Edit {{ item.description or entry.category.name }}, {{ item.day | day }}">Edit</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p>No transactions match these filters.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

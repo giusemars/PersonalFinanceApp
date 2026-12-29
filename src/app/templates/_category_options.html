@@ -1,0 +1,9 @@
+{% macro category_options(categories, kinds, chosen) %}
+{% for kind in kinds %}
+<optgroup label="{{ 'Expenses' if kind.value == 'expense' else 'Income' }}">
+  {% for category in categories if category.kind == kind %}
+  <option value="{{ category.id }}" {{ "selected" if category.id == chosen }}>{{ category.name }}</option>
+  {% endfor %}
+</optgroup>
+{% endfor %}
+{% endmacro %}

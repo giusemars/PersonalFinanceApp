@@ -2,7 +2,7 @@
 
 A personal finance application, built mainly for my own use.
 
-**Status:** you can add jobs, type in their paychecks and compare them with the pay you expected. Paycheck PDFs are kept, but their figures are not read automatically yet. Other income and expenses are not built yet.
+**Status:** you can add jobs, type in their paychecks and compare them with the pay you expected. Paycheck PDFs are kept, but their figures are not read automatically yet. You can also record other income and expenses by hand, in your own categories. The PDF statement of the Mooney prepaid card can be imported too. Budgets and reports are not built yet.
 
 ## Run it
 

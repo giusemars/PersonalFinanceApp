@@ -9,6 +9,7 @@ from httpx2 import Response
 from app.web import create_app
 from core.jobs import Pay, ThirteenthPayment
 from core.months import Month
+from storage.mooney import read_statement
 from storage.pdf import read_words
 from storage.sqlite_store import SqliteDataStore
 
@@ -23,7 +24,7 @@ def store(tmp_path: Path) -> SqliteDataStore:
 
 @pytest.fixture
 def client(store: SqliteDataStore) -> TestClient:
-    app = create_app(store, read_words, today=lambda: date(2026, 12, 28))
+    app = create_app(store, read_words, read_statement, today=lambda: date(2026, 12, 28))
     return TestClient(app, base_url=ORIGIN, headers={"Origin": ORIGIN})
 
 

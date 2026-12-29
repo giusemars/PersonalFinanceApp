@@ -3,7 +3,7 @@
 Personal finance application, developed by its owner mainly for their own use.
 Purpose: show how much the owner earns and spends, so they can plan accordingly.
 It is a web app that runs locally on one PC, with one central view of all their money in euro and no separate accounts.
-Stage: jobs, expected pay and typed-in paychecks with their PDFs work; reading figures from PDFs waits for masked samples; other finance features are not built yet. Python managed with `uv`, SQLite through the built-in `sqlite3` module, FastAPI with Jinja2, HTMX and ECharts.
+Stage: jobs, expected pay and typed-in paychecks with their PDFs work; reading figures from paycheck PDFs waits for masked samples; categories, hand-entered transactions and importing Mooney statements work; other finance features are not built yet. Python managed with `uv`, SQLite through the built-in `sqlite3` module, FastAPI with Jinja2, HTMX and ECharts.
 
 ## Read first
 

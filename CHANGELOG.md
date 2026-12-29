@@ -5,6 +5,18 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+### Added
+
+- Income and expense categories that can be added, renamed, and deleted after moving their transactions to another one (FR-002).
+- Income and expenses recorded by hand, with a date, amount, category and optional description, which can be edited and deleted (FR-003, FR-004).
+- Transactions page, filtered by date, type and category, with the income, expenses and difference of what is shown (FR-006).
+- Import of the Mooney prepaid card's PDF statement, checked before saving, with movements grouped by shop or person and a warning when the balance does not add up (FR-007).
+- Movements already imported are recognised, and likely duplicates of hand-entered transactions are flagged (FR-008).
+- Movements between my own accounts can be marked during import, so that they are not counted (FR-015).
+- Salaries in a statement are matched to their paychecks and not counted twice (FR-018, in part).
+- Refunds, as negative amounts that lower the spending in a category (FR-003, FR-007).
+- Decision on remembering imported movements and recording refunds.
+
 ## [0.1.0] - 2026-12-28
 
 ### Added

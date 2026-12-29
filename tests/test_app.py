@@ -10,6 +10,9 @@ from app.web import create_app
 from core.jobs import Job
 from core.paychecks import Paycheck, PaymentId
 from core.ports import DataStoreInfo
+from core.statements import Import, Settled
+from core.transactions import Category, Transaction
+from storage.mooney import read_statement
 
 ORIGIN = "http://127.0.0.1:8765"
 
@@ -35,10 +38,31 @@ class FakeStore:
 
     def delete_paycheck(self, payment_id: PaymentId) -> None: ...
 
+    def categories(self) -> list[Category]:
+        return []
+
+    def save_category(self, category: Category) -> None: ...
+
+    def delete_category(self, category_id: str, move_to: str | None) -> None: ...
+
+    def transactions(self) -> list[Transaction]:
+        return []
+
+    def save_transaction(self, transaction: Transaction) -> None: ...
+
+    def delete_transaction(self, transaction_id: str) -> None: ...
+
+    def settled_movements(self) -> list[Settled]:
+        return []
+
+    def save_import(self, imported: Import) -> None: ...
+
+    def forget_movement(self, settled_id: str) -> None: ...
+
 
 @pytest.fixture
 def app() -> FastAPI:
-    app = create_app(FakeStore(), read_pdf=lambda pdf: [])
+    app = create_app(FakeStore(), read_pdf=lambda pdf: [], read_statement=read_statement)
 
     @app.post("/change")
     def change() -> str:

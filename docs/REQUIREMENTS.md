@@ -44,13 +44,32 @@ FR-001 was dropped because the app shows all my money as one total, without sepa
 
 The criteria below are drafts until the requirement is built.
 
+### FR-002: Categories
+
+- Each category is for either income or expenses, which cannot be changed later. Names are unique within each type.
+- Deleting a category that is in use moves its transactions to another category of the same type.
+
 ### FR-003: Record transactions by hand
 
 - Each transaction is either income or an expense, and has a date, amount and category, and an optional description.
+- The category decides whether a transaction is income or an expense.
+- A negative amount goes the other way: in an expense category it is a refund, which lowers the spending.
+
+### FR-006: Browse transactions
+
+- The page opens on the current month, newest first. Filters can be combined, and both dates are included.
+- It shows the income, expenses and difference of the transactions listed. Pay from jobs is not included.
 
 ### FR-007 and FR-008: Import a bank file
 
-- I see the transactions before they are saved, and can assign categories or skip rows.
+- The file is the PDF statement of the Mooney prepaid card, the only format it offers.
+- The app checks that the opening balance plus the movements gives the closing balance, and warns me if it does not.
+- A card refund is told apart from a transfer received, although the statement gives both the same type.
+- Identical payments on the same day in one statement are separate movements, not duplicates.
+- I see the transactions before they are saved, and can assign categories or skip rows. Rows are grouped by shop or person, and the category last used for each is suggested.
+- Skipped rows are not remembered: they are offered again the next time.
+- Movements already imported are recognised, so the same or an overlapping statement can be imported again. Deleting an imported transaction makes its movement new again.
+- A transaction I entered by hand with the same amount, up to 3 days apart, is shown as a likely duplicate. I can link the two instead of adding another.
 - Likely duplicates are flagged, and I decide whether to import them.
 - If the file cannot be read, nothing is saved and the app says why.
 
@@ -106,7 +125,7 @@ The criteria below are drafts until the requirement is built.
 - Each month shows estimated, actual and difference, for each job and for all jobs together. Paychecks still waiting for a PDF are easy to see.
 - Removing an actual paycheck brings the estimate back.
 - An actual paycheck does not change the estimate for later months, or any other job.
-- A salary payment found in a bank import (FR-007) is matched to its paycheck, not counted again.
+- A salary payment found in a bank import (FR-007) is matched to its paycheck, not counted again. If that payment has no paycheck yet, the amount received becomes its actual pay.
 
 ### FR-019: Jobs
 
@@ -132,7 +151,6 @@ The criteria below are drafts until the requirement is built.
 
 ## Open questions
 
-- Which file format does the bank export? This blocks FR-007.
 - Do unused budget amounts carry over to the next period? Assumed not.
 - If a category has both limits, does its spending count towards both? Assumed yes.
 - Should the app import its own export? Without that, an export is not a backup that can be restored.
